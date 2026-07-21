@@ -29,6 +29,10 @@ CacheCommand parse_command(GString *input) {
     return SET;
   } else if (g_ascii_strcasecmp(buffer, "UNSET") == 0) {
     return UNSET;
+  } else if (g_ascii_strcasecmp(buffer, "HELP") == 0) {
+    return HELP;
+  } else if (g_ascii_strcasecmp(buffer, "QUIT") == 0) {
+    return QUIT;
   }
 
   return ERROR;

@@ -55,6 +55,8 @@ static void execute_unset(GString *key);
 
 static void cleanup();
 
+static void signal_handler(int sig);
+
 static GMainLoop *loop = NULL;
 static GHashTable *table = NULL;
 static GSocketService *service = NULL;
@@ -75,6 +77,9 @@ int main(void) {
 
   g_signal_connect(service, "run", G_CALLBACK(on_client_connect), &context);
   loop = g_main_loop_new(NULL, FALSE);
+  signal(SIGINT, signal_handler);
+  signal(SIGTERM, signal_handler);
+
   g_main_loop_run(loop);
 
   cleanup();
@@ -137,6 +142,17 @@ GString *parse_input(GString *input) {
     ret_string = g_string_new("UNSET [key]");
     break;
 
+  case HELP:
+    ret_string =
+        g_string_new("network_cache\nWritten by Xavier "
+                     "Berthiaume\nUsage: [command] [key] [value]\nAvailable "
+                     "commands are GET, SET, UNSET, HELP, QUIT");
+    break;
+
+  case QUIT:
+    ret_string = g_string_new("");
+    break;
+
   default:
     g_string_append(err_message, " - Failed to parse [command]");
     goto cleanup;
@@ -155,7 +171,7 @@ cleanup:
   return ret_string;
 }
 
-GString *execute_get(GString *key) {
+static GString *execute_get(GString *key) {
   gchar *value = g_hash_table_lookup(table, key->str);
   if (value) {
     return g_string_new(value);
@@ -163,10 +179,17 @@ GString *execute_get(GString *key) {
   return NULL;
 }
 
-void execute_set(GString *key, GString *value) {
+static void execute_set(GString *key, GString *value) {
   g_hash_table_insert(table, g_strdup(key->str), g_strdup(value->str));
 }
 
-void execute_unset(GString *key) {
+static void execute_unset(GString *key) {
   g_hash_table_remove(table, g_strdup(key->str));
+}
+
+static void signal_handler(int sig) {
+  if (sig == SIGINT || sig == SIGTERM) {
+    g_print("\nTerminating application\n");
+    g_main_loop_quit(loop);
+  }
 }

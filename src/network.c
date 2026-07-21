@@ -1,6 +1,8 @@
 #include "glib.h"
+#include "glibconfig.h"
 #include "utils.h"
 #include <network.h>
+#include <string.h>
 
 gboolean on_client_connect(GThreadedSocketService *service,
                            GSocketConnection *connection,
@@ -16,7 +18,8 @@ gboolean on_client_connect(GThreadedSocketService *service,
 
   const gchar *message =
       "Welcome to network cache. Store and retrieve key-indexed data using the "
-      "GET, SET, and UNSET commands.";
+      "GET, SET, and UNSET commands. HELP will print more details. QUIT to "
+      "disconnect.\n";
 
   g_output_stream_write_all(output_stream, message, strlen(message), NULL, NULL,
                             NULL);
@@ -37,10 +40,14 @@ gboolean on_client_connect(GThreadedSocketService *service,
     // process_command will have to be responsible for deleting the passed
     // GString
     GString *ret_value = context->process_input(g_string_new(buffer));
-    g_string_append(ret_value, "\n");
+    if (strcmp(ret_value->str, "") == 0) {
+      g_string_free(ret_value, TRUE);
+      break;
+    }
 
-    g_output_stream_write(output_stream, ret_value->str, ret_value->len, NULL,
-                          NULL);
+    g_string_append(ret_value, "\n");
+    g_output_stream_write_all(output_stream, ret_value->str, ret_value->len,
+                              NULL, NULL, NULL);
 
     g_string_free(ret_value, TRUE);
   }

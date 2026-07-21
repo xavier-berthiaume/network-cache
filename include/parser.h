@@ -3,7 +3,7 @@
 
 #include <glib.h>
 
-typedef enum _CacheCommand { ERROR, GET, SET, UNSET } CacheCommand;
+typedef enum _CacheCommand { ERROR, GET, SET, UNSET, HELP, QUIT } CacheCommand;
 
 /**
  * @brief Parses the first argument from input
