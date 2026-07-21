@@ -28,12 +28,27 @@ CacheCommand parse_command(GString *input);
  * @param input The full input string
  * @return A string containing only alphabetical characters or NULL
  *
- * @note The longest acceptable key name is 64 chars long
+ * @note The longest acceptable key name is 64 chars long (including null
+ * termination)
+ * @warning New memory is allocated for the returned GString, make sure to free
+ * it later in the programs life-cycle
  */
 GString *parse_key(GString *input);
 
 /**
+ * @brief Parses the third argument from input
  *
+ * Skips the first chars of input until the command and key portions have been
+ * skipped. Then reads and stores the next contiguous string until either EOF,
+ * \n or the max number of chars are reached.
+ *
+ * @param input The full input string
+ * @return A string containing the value from the input or NULL
+ *
+ * @note The longest acceptable value is 2048 chars long (including null
+ * termination)
+ * @warning New memory is allocated for the returned GString, make sure to free
+ * it later in the programs life-cycle
  */
 GString *parse_value(GString *input);
 

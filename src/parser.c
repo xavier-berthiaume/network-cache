@@ -109,21 +109,18 @@ GString *parse_value(GString *input) {
   }
 
   int len = 0;
-  while (len < KEYBUFFERSIZE - 1) {
+  while (len < VALUEBUFFERSIZE - 1) {
     c = input->str[value_start + len];
 
-    if (c == ' ' || c == '\0') {
+    if (c == '\0') {
       break;
-    } else if (!g_ascii_isalpha(c)) {
-      g_warning("Parsing failed for key: non-alpha char found: '%c'", c);
-      return NULL;
     }
 
     buffer[len++] = c;
   }
 
   char next_char = input->str[value_start + len];
-  if (next_char != ' ' && next_char != '\0') {
+  if (next_char != '\0') {
     g_warning("Parsing failed: key too long (max %d chars)",
               VALUEBUFFERSIZE - 1);
     return NULL;

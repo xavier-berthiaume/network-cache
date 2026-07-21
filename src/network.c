@@ -1,11 +1,14 @@
+#include "glib.h"
+#include "utils.h"
 #include <network.h>
 
 gboolean on_client_connect(GThreadedSocketService *service,
                            GSocketConnection *connection,
                            GSocketListener *listener, gpointer user_data) {
+  AppContext *context = (AppContext *)user_data;
   GInputStream *input_stream;
   GOutputStream *output_stream;
-  gchar buffer[1024];
+  gchar buffer[4096];
   gsize bytes_read;
 
   input_stream = g_io_stream_get_input_stream(G_IO_STREAM(connection));
@@ -27,7 +30,19 @@ gboolean on_client_connect(GThreadedSocketService *service,
     if (bytes_read <= 0)
       break;
 
-    g_output_stream_write(output_stream, buffer, (gsize)bytes_read, NULL, NULL);
+    g_debug("%d bytes read:\n%s\n", (int)bytes_read, buffer);
+    remove_cr(buffer, bytes_read);
+
+    // Do your action with the message
+    // process_command will have to be responsible for deleting the passed
+    // GString
+    GString *ret_value = context->process_input(g_string_new(buffer));
+    g_string_append(ret_value, "\n");
+
+    g_output_stream_write(output_stream, ret_value->str, ret_value->len, NULL,
+                          NULL);
+
+    g_string_free(ret_value, TRUE);
   }
 
   return TRUE;
